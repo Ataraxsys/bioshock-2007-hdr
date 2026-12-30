@@ -29,6 +29,8 @@ Developed with the GOG version, GE-Proton 11 and KDE Plasma on an AMD GPU, using
 
 ## Credits and license
 
+This project started from the [Luma mod for BioShock Remastered](https://www.nexusmods.com/bioshock/mods/94) and applies the same idea to the 2007 game: skip the step where the engine reduces its HDR image to SDR. Thanks to its author, and to ShortFuse and Musa, whom that mod credits for their help.
+
 Written with Claude Code. The [Luma Framework](https://github.com/Filoppi/Luma-Framework) by Filippo Tarpini, whose mod does this for the BioShock Remasters, was studied while making this. No Luma code is copied here, but its license also covers reimplementations made with access to its source, so this project is distributed under the same terms: see [LICENSE-Luma.md](LICENSE-Luma.md). **Non-commercial use only**; keep the credits and that notice.
 
 Unofficial fan project, not affiliated with 2K or Take-Two. Contains no game files; you need your own copy of the game.
