@@ -14,13 +14,14 @@ The engine already lights its scenes in floating point, well above SDR white, th
 1. Download the zip from the [releases](../../releases) and extract it into `Builds/Release/`, next to `Bioshock.exe`.
 2. Set `PeakNits` in `BioshockHDR.ini` to your display's peak brightness.
 3. **Linux:** HDR must be enabled on the desktop, and the game must run on **Proton's Wayland driver** (Heroic: enable *Wine-Wayland* and *HDR*; otherwise `PROTON_ENABLE_WAYLAND=1 PROTON_ENABLE_HDR=1`). Plain X11/Xwayland is SDR only.
+   **With gamescope:** add `--hdr-enabled` to its options **and** enable WoW64 mode (Heroic: *WoW64*; otherwise `PROTON_USE_WOW64=1`). The game is 32-bit, while gamescope's HDR Vulkan layer is often installed as 64-bit only; without WoW64 the game stays in SDR.
 4. Start the game. The first line of `BioshockHDR.log` should be `HDR output: yes`.
 
 To uninstall, delete `dxgi.dll` and `BioshockHDR.ini`.
 
 ## Status
 
-Developed with the GOG version, GE-Proton 11 and KDE Plasma on an AMD GPU, using the game's DirectX 10 renderer (DirectX 9 is not supported). Only the beginning of the game has been tested. **Windows is untested.**
+Developed with the GOG version, GE-Proton 11 and KDE Plasma on an AMD GPU, using the game's DirectX 10 renderer (DirectX 9 is not supported). Only the beginning of the game has been tested. **Windows is untested.** HDR output has been confirmed both directly on Wayland and through gamescope.
 
 ## Build
 
