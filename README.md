@@ -4,8 +4,15 @@ A small `dxgi.dll` proxy that gives the **original 2007 BioShock** (not the Rema
 
 The engine already lights its scenes in floating point, well above SDR white, then clips everything to 8 bit right before display. This mod removes that clip, keeps the image in FP16 and presents it as scRGB. It is not inverse tone mapping: the highlight detail comes from the game itself.
 
+| Original (SDR) | This mod (HDR) |
+|---|---|
+| ![Original SDR image](https://raw.githubusercontent.com/Ataraxsys/bioshock-2007-hdr/main/docs/sdr.png) | ![HDR image](https://raw.githubusercontent.com/Ataraxsys/bioshock-2007-hdr/main/docs/hdr.png) |
+
+These are SDR screenshots, so they can't show the brightness of the HDR image, only the detail it recovers: the clock face, its neon tubes and the reflections on the floor are no longer clipped to white. The left one was taken with the mod's `Insert` toggle.
+
 - UI and videos are SDR in the game's files and stay SDR, at `PaperWhiteNits`.
 - Highlights roll off towards `PeakNits`.
+- `Insert` switches the HDR highlights off and on in game, to compare. The key can be changed with `ToggleKey` in `BioshockHDR.ini`.
 - The in-game brightness slider keeps working.
 - If the window can't do HDR, the original SDR image is shown.
 

@@ -27,6 +27,7 @@ float4 ps(float4 pos : SV_Position) : SV_Target
     c = min(max(c, 0.0), 100.0); // also turns NaN into 0
     if (useRamp > 0.5) c = applyRamp(c);
     if (peak <= 0) return float4(saturate(c), 1.0); // SDR output
+    if (shoulder <= 0) return float4(pow(saturate(c), 2.2) * paperWhite / 80.0, 1.0); // toggled off: clipped like the original
     c = pow(c, 2.2) * paperWhite;         // nits
     // Peak roll-off on the brightest BT.2020 channel (keeps hue); untouched below the shoulder.
     float3 w = max(mul(to2020, c), 0.0);

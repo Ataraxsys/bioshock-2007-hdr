@@ -18,7 +18,7 @@
 #define HDR_FMT DXGI_FORMAT_R16G16B16A16_FLOAT
 
 // ---------------------------------------------------------------- config / log
-static struct { int enabled, log; float paper, peak, shoulder; } cfg;
+static struct { int enabled, log, key; float paper, peak, shoulder; } cfg;
 static char dir[MAX_PATH];
 static void logf_(const char *f, ...)
 {
@@ -36,6 +36,7 @@ static void loadConfig(void)
     char ini[MAX_PATH + 32]; sprintf(ini, "%sBioshockHDR.ini", dir);
     cfg.enabled = GetPrivateProfileIntA("HDR", "Enabled", 1, ini);
     cfg.log = GetPrivateProfileIntA("HDR", "Log", 1, ini);
+    cfg.key = GetPrivateProfileIntA("HDR", "ToggleKey", VK_INSERT, ini);
     cfg.paper = iniFloat(ini, "PaperWhiteNits", "203");
     cfg.peak = iniFloat(ini, "PeakNits", "0");
     cfg.shoulder = iniFloat(ini, "Shoulder", "0.5");
@@ -62,6 +63,7 @@ static ID3D10Device *g_dev;
 static ID3D10Texture2D *g_back;         // what the game believes is the back buffer (FP16)
 static ID3D10ShaderResourceView *g_backSRV;
 static UINT g_w, g_h;
+static int g_off;                       // toggled off by the player: highlights clipped at SDR white
 static int g_hdr = 1;                    // 0: no HDR output available, present as SDR
 static DXGI_FORMAT g_gameFmt = DXGI_FORMAT_R8G8B8A8_UNORM;
 static ID3D10VertexShader *g_vs; static ID3D10PixelShader *g_ps; static ID3D10Buffer *g_cb;
@@ -354,7 +356,7 @@ static void output(void)
     ID3D10RenderTargetView *ort[8]; ID3D10DepthStencilView *ods; ID3D10VertexShader *ovs; ID3D10PixelShader *ops; ID3D10GeometryShader *ogs;
     ID3D10Buffer *ocb; ID3D10ShaderResourceView *osr[2], *nsr[2]; ID3D10SamplerState *oss; ID3D10RasterizerState *ors; ID3D10DepthStencilState *odss; UINT oref; ID3D10BlendState *obs; FLOAT obf[4]; UINT om;
     ID3D10InputLayout *oil; D3D10_PRIMITIVE_TOPOLOGY otp; D3D10_VIEWPORT ovp[16], vp = {0, 0, g_w, g_h, 0, 1}; UINT nvp = 16; int i; ID3D10Predicate *opr; BOOL oprv;
-    float c[4] = {cfg.paper, g_hdr ? cfg.peak : 0, cfg.shoulder, (float)g_rampOn};
+    float c[4] = {cfg.paper, g_hdr ? cfg.peak : 0, g_off ? 0 : cfg.shoulder, (float)g_rampOn};
     if (!g_back || FAILED(initPass())) return;
     if (FAILED(o_GetBuffer(g_sc, 0, &IID_ID3D10Texture2D, (void **)&bb))) return;
     o_CreateRenderTargetView(d, (ID3D10Resource *)bb, 0, &rtv); ID3D10Texture2D_Release(bb);
@@ -394,9 +396,19 @@ DECL(HRESULT, GetBuffer, IDXGISwapChain *s, UINT i, REFIID iid, void **out)
 #ifdef DEVTEST
 #include "devtest.h"
 #endif
+static void toggle(void)
+{
+    static int down; int k; DWORD pid = 0;
+    if (!cfg.key) return;
+    GetWindowThreadProcessId(GetForegroundWindow(), &pid);
+    k = pid == GetCurrentProcessId() && (GetAsyncKeyState(cfg.key) & 0x8000);
+    if (k && !down) { g_off = !g_off; logf_("toggle: %s\n", g_off ? "original clipping" : "HDR"); }
+    down = k;
+}
 DECL(HRESULT, Present, IDXGISwapChain *s, UINT sync, UINT flags)
 {
     if (s == g_sc && !(flags & DXGI_PRESENT_TEST)) {
+        toggle();
         output();
 #ifdef DEVTEST
         devtest();
